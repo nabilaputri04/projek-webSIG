@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistem Informasi Geografis (WebGIS) untuk mitigasi dan pemetaan kerawanan gempa bumi di wilayah Provinsi Lampung dan Selat Sunda. Data real-time dari BMKG.">
+  <meta name="theme-color" content="#0a1628">
+  <meta name="author" content="WasGempa">
+  <title>WasGempa | Sistem Mitigasi Real-Time</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div id="app">
+    <!-- ============ HEADER ============ -->
+    <header id="main-header">
+      <div class="header-left">
+        <button id="sidebar-toggle" aria-label="Toggle Sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="logo">
+          <h1>WasGempa</h1>
+        </div>
+      </div>
+      <div class="header-center">
+        <div id="connection-status" class="status-connecting">
+          <span class="status-dot"></span>
+          <span class="status-text">Menghubungkan...</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div id="live-clock">
+          <span class="clock-time">--:--:--</span>
+        </div>
+        <div class="header-divider"></div>
+        <div class="bmkg-credit">
+          <span class="bmkg-label">Sumber Data</span>
+          <span class="bmkg-name">BMKG</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <main id="main-content">
+      <!-- ======== SIDEBAR ======== -->
+      <aside id="sidebar" class="sidebar-open">
+        <nav class="sidebar-tabs">
+          <button class="tab-btn active" data-tab="tab-peta" aria-label="Peta">
+            <span class="tab-label">Peta</span>
+          </button>
+          <button class="tab-btn" data-tab="tab-edukasi" aria-label="Edukasi">
+            <span class="tab-label">Edukasi</span>
+          </button>
+          <button class="tab-btn" data-tab="tab-histori" aria-label="Histori">
+            <span class="tab-label">Histori</span>
+          </button>
+          <button class="tab-btn" data-tab="tab-info" aria-label="Info">
+            <span class="tab-label">Info</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-body">
+          <!-- ---- Tab: Peta Controls ---- -->
+          <div id="tab-peta" class="tab-content active">
+            <div class="panel-header">
+              <h3>Kontrol Peta</h3>
+              <span class="panel-badge">Live</span>
+            </div>
+
+            <div class="control-section">
+              <h4 class="section-title">Layer Peta</h4>
+              <div class="layer-controls">
+                <label class="layer-toggle">
+                  <input type="checkbox" id="toggle-heatmap" checked>
+                  <span class="toggle-slider"></span>
+                  <span class="toggle-label">Heatmap Kerawanan</span>
+                </label>
+                <label class="layer-toggle">
+                  <input type="checkbox" id="toggle-markers" checked>
+                  <span class="toggle-slider"></span>
+                  <span class="toggle-label">Marker Gempa</span>
+                </label>
+                <label class="layer-toggle">
+                  <input type="checkbox" id="toggle-zones" checked>
+                  <span class="toggle-slider"></span>
+                  <span class="toggle-label">Zona Kerawanan</span>
+                </label>
+                <label class="layer-toggle">
+                  <input type="checkbox" id="toggle-evacuation">
+                  <span class="toggle-slider"></span>
+                  <span class="toggle-label">Jalur Evakuasi</span>
+                </label>
+                <label class="layer-toggle">
+                  <input type="checkbox" id="toggle-assembly">
+                  <span class="toggle-slider"></span>
+                  <span class="toggle-label">Titik Kumpul</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="control-section">
+              <h4 class="section-title">Legenda Magnitude</h4>
+              <div class="legend-items">
+                <div class="legend-item">
+                  <span class="legend-dot" style="background:#2ed573;width:10px;height:10px"></span>
+                  <span>&lt; 3.0 <em>(Ringan)</em></span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background:#ffa502;width:14px;height:14px"></span>
+                  <span>3.0 – 5.0 <em>(Sedang)</em></span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background:#ff6348;width:18px;height:18px"></span>
+                  <span>5.0 – 7.0 <em>(Kuat)</em></span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background:#ff4757;width:22px;height:22px"></span>
+                  <span>≥ 7.0 <em>(Major)</em></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-section">
+              <h4 class="section-title">Legenda Zona</h4>
+              <div class="legend-items">
+                <div class="legend-item">
+                  <span class="legend-rect" style="background:rgba(255,71,87,0.3);border:2px solid #ff4757"></span>
+                  <span>Sangat Tinggi</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-rect" style="background:rgba(255,165,2,0.3);border:2px solid #ffa502"></span>
+                  <span>Tinggi</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-rect" style="background:rgba(255,234,167,0.3);border:2px solid #ffeaa7"></span>
+                  <span>Sedang</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-rect" style="background:rgba(46,213,115,0.3);border:2px solid #2ed573"></span>
+                  <span>Rendah</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-section simulator-control">
+              <div class="simulator-header">
+                <span class="sim-dot-pulse"></span>
+                <h4>Simulator Gempa</h4>
+              </div>
+              <p class="text-muted">Simulasi data gempa real-time aktif</p>
+              <div id="sim-stats">
+                <div class="sim-stat-item">
+                  <span class="sim-stat-label">Total event</span>
+                  <strong id="sim-count">0</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ---- Tab: Edukasi ---- -->
+          <div id="tab-edukasi" class="tab-content">
+            <div class="panel-header">
+              <h3>Edukasi & Mitigasi</h3>
+            </div>
+            <div id="education-content">
+              <div class="loading-placeholder">
+                <div class="spinner"></div>
+                <p>Memuat konten edukasi...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ---- Tab: Histori ---- -->
+          <div id="tab-histori" class="tab-content">
+            <div class="panel-header">
+              <h3>Histori Gempa</h3>
+            </div>
+
+            <div class="filter-section">
+              <div class="filter-group">
+                <label for="filter-year">Tahun</label>
+                <select id="filter-year">
+                  <option value="">Semua Tahun</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="filter-magnitude">Magnitude</label>
+                <select id="filter-magnitude">
+                  <option value="">Semua Magnitude</option>
+                  <option value="3">≥ 3.0</option>
+                  <option value="4">≥ 4.0</option>
+                  <option value="5">≥ 5.0</option>
+                  <option value="6">≥ 6.0</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="history-stats" class="stats-grid"></div>
+
+            <div id="history-table-container">
+              <table id="history-table">
+                <thead>
+                  <tr>
+                    <th>Waktu</th>
+                    <th>Mag</th>
+                    <th>Kedalaman</th>
+                    <th>Lokasi</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody">
+                  <tr class="loading-row">
+                    <td colspan="4">
+                      <div class="loading-placeholder">
+                        <div class="spinner"></div>
+                        <p>Memuat data...</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ---- Tab: Info ---- -->
+          <div id="tab-info" class="tab-content">
+            <div class="panel-header">
+              <h3>Tentang Sistem</h3>
+            </div>
+
+            <div class="info-card glass-card">
+              <h4>WasGempa</h4>
+              <p>Sistem Informasi Geografis berbasis web untuk mitigasi dan pemetaan kerawanan gempa bumi di wilayah Provinsi Lampung dan Selat Sunda.</p>
+              <span class="version-badge">v1.0.0</span>
+            </div>
+
+            <div class="info-card glass-card">
+              <h4>Teknologi</h4>
+              <ul class="tech-list">
+                <li><span class="tech-dot"></span>Leaflet.js — Peta Interaktif</li>
+                <li><span class="tech-dot"></span>Socket.io — Real-Time Updates</li>
+                <li><span class="tech-dot"></span>Node.js + Express — Backend</li>
+                <li><span class="tech-dot"></span>PostGIS — Database Spasial</li>
+              </ul>
+            </div>
+
+            <div class="info-card glass-card">
+              <h4>Sumber Data</h4>
+              <p>BMKG (Badan Meteorologi, Klimatologi, dan Geofisika)</p>
+              <a href="https://data.bmkg.go.id" target="_blank" rel="noopener noreferrer" class="data-link">
+                data.bmkg.go.id
+              </a>
+            </div>
+
+            <div class="info-card glass-card">
+              <h4>Fitur Utama</h4>
+              <ul class="tech-list">
+                <li><span class="tech-dot"></span>Peta kerawanan gempa real-time</li>
+                <li><span class="tech-dot"></span>Heatmap zona rawan</li>
+                <li><span class="tech-dot"></span>Notifikasi gempa terbaru</li>
+                <li><span class="tech-dot"></span>Edukasi mitigasi bencana</li>
+                <li><span class="tech-dot"></span>Histori data gempa</li>
+                <li><span class="tech-dot"></span>Jalur evakuasi & titik kumpul</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ======== MAP CONTAINER ======== -->
+      <div id="map-container">
+        <div id="map"></div>
+
+        <!-- Alert Notification Bar -->
+        <div id="alert-bar" class="alert-hidden">
+          <div class="alert-content">
+            <span id="alert-text">Tidak ada notifikasi.</span>
+            <button id="alert-close" aria-label="Tutup notifikasi">✕</button>
+          </div>
+          <div class="alert-progress"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ SCRIPTS (ORDER MATTERS) ============ -->
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- Leaflet.heat -->
+  <script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  <!-- Socket.io Client -->
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <!-- App Modules -->
+  <script src="js/map.js"></script>
+  <script src="js/heatmap.js"></script>
+  <script src="js/realtime.js"></script>
+  <script src="js/panels.js"></script>
+  <script src="js/education.js"></script>
+  <script src="js/history.js"></script>
+  <!-- Main App Orchestrator (LAST) -->
+  <script src="js/app.js"></script>
+
+</body>
+</html>
